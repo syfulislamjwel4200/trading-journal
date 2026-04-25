@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a0f">
+<title>Trading Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #16161f;
+  --border: #1e1e2e;
+  --gold: #f0a500;
+  --gold2: #ff6b35;
+  --purple: #a78bfa;
+  --green: #06d6a0;
+  --red: #ff6b6b;
+  --text: #ffffff;
+  --text2: #aaaaaa;
+  --text3: #555566;
+  --nav-h: 68px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Hind Siliguri', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: var(--nav-h);
+}
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 20px 16px; animation: fadeIn 0.25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== TOP BAR ===== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar-title { font-size: 1.05rem; font-weight: 700; }
+.topbar-title span { color: var(--gold); }
+.topbar-date { font-size: 0.72rem; color: var(--text3); }
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: #0d0d14;
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: color 0.2s;
+  padding-bottom: 6px;
+}
+.nav-btn .icon { font-size: 1.3rem; line-height: 1; }
+.nav-btn.active { color: var(--gold); }
+
+/* ===== HOME ===== */
+.greeting { margin-bottom: 20px; }
+.greeting h2 { font-size: 1.3rem; font-weight: 700; }
+.greeting p { color: var(--text2); font-size: 0.82rem; margin-top: 4px; }
+
+.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.stat-card .label { font-size: 0.72rem; color: var(--text3); margin-bottom: 6px; }
+.stat-card .value { font-size: 1.5rem; font-weight: 700; }
+.stat-card .value.green { color: var(--green); }
+.stat-card .value.red { color: var(--red); }
+.stat-card .value.gold { color: var(--gold); }
+
+.rule-strip {
+  background: linear-gradient(135deg, #1a1020, #0f1a20);
+  border: 1px solid #2a2040;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rule-strip .icon { font-size: 1.4rem; }
+.rule-strip .text { font-size: 0.82rem; color: var(--text2); line-height: 1.5; }
+.rule-strip .text strong { color: var(--text); }
+
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  margin-top: 20px;
+}
+
+/* ===== JOURNAL ===== */
+.add-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  color: #fff;
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.journal-entry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.entry-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.entry-date { font-size: 0.72rem; color: var(--text3); }
+.entry-pair { font-size: 1rem; font-weight: 700; color: var(--text); }
+.entry-result {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.entry-result.win { background: #06d6a020; color: var(--green); border: 1px solid #06d6a040; }
+.entry-result.loss { background: #ff6b6b20; color: var(--red); border: 1px solid #ff6b6b40; }
+.entry-result.be { background: #f0a50020; color: var(--gold); border: 1px solid #f0a50040; }
+
+.entry-notes { font-size: 0.82rem; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+.entry-img { width: 100%; border-radius: 10px; margin-top: 10px; object-fit: cover; max-height: 200px; }
+.entry-delete {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--text3);
+}
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #13131e;
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px 32px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.modal h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 0.78rem; color: var(--text2); margin-bottom: 8px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 0.9rem;
+  outline: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--gold);
+}
+.form-textarea { resize: none; height: 90px; line-height: 1.6; }
+.form-select option { background: #13131e; }
+
+.result-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.result-chip {
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: none;
+  color: var(--text2);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+.result-chip.win.selected { border-color: var(--green); color: var(--green); background: #06d6a015; }
+.result-chip.loss.selected { border-color: var(--red); color: var(--red); background: #ff6b6b15; }
+.result-chip.be.selected { border-color: var(--gold); color: var(--gold); background: #f0a50015; }
+
+.img-upload-box {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.img-upload-box:hover { border-color: var(--gold); }
+.img-upload-box input { display: none; }
+.img-upload-box .icon { font-size: 1.8rem; margin-bottom: 8px; }
+.img-upload-box p { font-size: 0.78rem; color: var(--text3); }
+.img-preview { width: 100%; border-radius: 10px; margin-top: 10px; display: none; }
+
+.save-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none;
+  border-radius: 14px;
+  padding: 14px;
+  color: #fff;
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+/* ===== GUIDELINES ===== */
+.guide-section { margin-bottom: 28px; }
+.guide-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.guide-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.guide-icon.brain { background: linear-gradient(135deg, #667eea, #764ba2); }
+.guide-icon.money { background: linear-gradient(135deg, #f0a500, #ff6b35); }
+.guide-icon.rules { background: linear-gradient(135deg, #06d6a0, #0891b2); }
+
+.guide-section-title h3 { font-size: 1rem; font-weight: 700; }
+.guide-section-title h3 span { display: block; font-size: 0.7rem; color: var(--text3); font-weight: 400; }
+
+.guide-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+}
+.guide-num {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: #1a1a2e;
+  color: var(--purple);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.guide-num.gold { color: var(--gold); background: #1a1500; }
+.guide-card h4 { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+.guide-card p { font-size: 0.78rem; color: var(--text2); line-height: 1.6; }
+.guide-card p strong { color: var(--text); }
+
+.quote-card {
+  background: linear-gradient(135deg, #1a1020, #0f1a20);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  padding: 16px;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  color: var(--text2);
+  line-height: 1.7;
+  font-style: italic;
+}
+.quote-card strong { color: var(--gold); font-style: normal; }
+
+/* ===== CHECKLIST ===== */
+.check-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.check-item.checked { border-color: #06d6a040; background: #06d6a008; }
+.check-box {
+  width: 24px; height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.check-item.checked .check-box { background: var(--green); border-color: var(--green); }
+.check-text { font-size: 0.85rem; color: var(--text2); line-height: 1.4; flex: 1; }
+.check-item.checked .check-text { color: var(--text3); text-decoration: line-through; }
+
+.reset-btn {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--text3);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), #06d6a080);
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Trading <span>Journal</span></div>
+    <div class="topbar-date" id="today-date"></div>
+  </div>
+  <div style="font-size:1.4rem">📈</div>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <div class="greeting" style="margin-top:16px">
+    <h2>আস-সালামু আলাইকুম 👋</h2>
+    <p>আজকে নিয়ম মেনে trade করো</p>
+  </div>
+
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card">
+      <div class="label">মোট Trade</div>
+      <div class="value gold" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Win Rate</div>
+      <div class="value green" id="stat-winrate">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">জয়</div>
+      <div class="value green" id="stat-wins">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">হার</div>
+      <div class="value red" id="stat-losses">0</div>
+    </div>
+  </div>
+
+  <div class="section-label">আজকের মনে রাখো</div>
+
+  <div class="rule-strip">
+    <div class="icon">🛡️</div>
+    <div class="text"><strong>১%-২% Rule:</strong> প্রতি trade-এ account-এর সর্বোচ্চ ২% risk নাও। বেশি না।</div>
+  </div>
+  <div class="rule-strip">
+    <div class="icon">⚖️</div>
+    <div class="text"><strong>Risk:Reward:</strong> SL-এর দ্বিগুণ TP না থাকলে trade নিও না।</div>
+  </div>
+  <div class="rule-strip">
+    <div class="icon">🧘</div>
+    <div class="text"><strong>Revenge Trading না:</strong> Loss-এর পরে ১৫ মিনিট বিরতি নাও।</div>
+  </div>
+  <div class="rule-strip">
+    <div class="icon">📵</div>
+    <div class="text"><strong>Daily limit:</strong> দিনে ৩% loss হলে সেদিনের trading বন্ধ।</div>
+  </div>
+</div>
+
+<!-- ===== JOURNAL PAGE ===== -->
+<div class="page" id="page-journal">
+  <div style="margin-top:16px"></div>
+  <button class="add-btn" onclick="openModal()">
+    <span>+</span> নতুন Trade যোগ করো
+  </button>
+  <div id="journal-list"></div>
+</div>
+
+<!-- ===== GUIDELINES PAGE ===== -->
+<div class="page" id="page-guide">
+  <div style="margin-top:16px"></div>
+
+  <div class="quote-card">
+    <strong>"ভালো trader সেরা setup খোঁজে না —</strong> সে নিজের ক্ষতি নিয়ন্ত্রণ করে। একটা সাধারণ setup + iron discipline সবসময় জেতে।"
+  </div>
+
+  <!-- Psychology -->
+  <div class="guide-section">
+    <div class="guide-section-title">
+      <div class="guide-icon brain">🧠</div>
+      <h3>মানসিক শক্তি <span>PSYCHOLOGY</span></h3>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-num">১</div>
+      <div>
+        <h4>Loss মেনে নাও, ভয় পেয়ো না</h4>
+        <p>Loss trading-এর স্বাভাবিক অংশ। Pro trader-রা ৪০-৫০% trade হারায়, <strong>তবুও লাভজনক থাকে।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num">২</div>
+      <div>
+        <h4>Revenge Trading = Account শেষ 🚫</h4>
+        <p>Loss-এর পরপরই বড় lot দেওয়া সবচেয়ে বড় ভুল। <strong>১৫-৩০ মিনিট বিরতি নাও।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num">৩</div>
+      <div>
+        <h4>FOMO কে না বলো</h4>
+        <p>Setup ছাড়া entry নেওয়া মানে জুয়া। <strong>Market প্রতিদিন সুযোগ দেয়।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num">৪</div>
+      <div>
+        <h4>Winning Streak-এ সতর্ক থাকো</h4>
+        <p>৫-৬টা win-এর পরে <strong>"সব বুঝে গেছি"</strong> মনে হওয়াটাই সবচেয়ে বিপজ্জনক।</p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num">৫</div>
+      <div>
+        <h4>Trade Journal লেখো</h4>
+        <p>কেন entry নিলাম, মন কেমন ছিল, result কী — <strong>সব লিখে রাখো।</strong> নিজের pattern দেখতে পাবে।</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Money Management -->
+  <div class="guide-section">
+    <div class="guide-section-title">
+      <div class="guide-icon money">💰</div>
+      <h3>Money Management <span>আগে টিকে থাকো</span></h3>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-num gold">১</div>
+      <div>
+        <h4>১%-২% Rule — এটাই সব কিছু</h4>
+        <p>প্রতিটা trade-এ সর্বোচ্চ ২% risk। <strong>৫০টা consecutive loss হলেও account বাঁচবে।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num gold">২</div>
+      <div>
+        <h4>Risk:Reward সর্বনিম্ন ১:২</h4>
+        <p>SL ২০ pips হলে TP অন্তত ৪০ pips। <strong>Win rate ৪০% হলেও শেষে লাভে থাকবে।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num gold">৩</div>
+      <div>
+        <h4>Lot Size আবেগ দিয়ে ঠিক করো না</h4>
+        <p>সবসময় fixed % risk follow করো। <strong>Consistency-ই funded account-এর চাবিকাঠি।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num gold">৪</div>
+      <div>
+        <h4>Daily Loss Limit বানাও</h4>
+        <p>দিনে ৩% loss হলে সেদিনের trading বন্ধ। <strong>কোনো ব্যতিক্রম নেই।</strong></p>
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-num gold">৫</div>
+      <div>
+        <h4>Drawdown থেকে উঠে আসা কঠিন</h4>
+        <p>২০% হারালে → ২৫% লাগবে। <strong>৫০% হারালে → ১০০% লাগবে।</strong> তাই capital রক্ষা করো।</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHECKLIST PAGE ===== -->
+<div class="page" id="page-check">
+  <div style="margin-top:16px"></div>
+  <div class="section-label">Trade নেওয়ার আগে চেক করো</div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+  <div id="checklist-items"></div>
+  <button class="reset-btn" onclick="resetChecklist()">🔄 Reset করো</button>
+</div>
+
+<!-- ===== BOTTOM NAV ===== -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchPage('home', this)">
+    <span class="icon">🏠</span>Home
+  </button>
+  <button class="nav-btn" onclick="switchPage('journal', this)">
+    <span class="icon">📓</span>Journal
+  </button>
+  <button class="nav-btn" onclick="switchPage('guide', this)">
+    <span class="icon">📚</span>গাইড
+  </button>
+  <button class="nav-btn" onclick="switchPage('check', this)">
+    <span class="icon">✅</span>Checklist
+  </button>
+</nav>
+
+<!-- ===== ADD TRADE MODAL ===== -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>নতুন Trade যোগ করো</h3>
+
+    <div class="form-group">
+      <label class="form-label">Currency Pair</label>
+      <input class="form-input" id="f-pair" placeholder="যেমন: XAUUSD, EURUSD" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">ফলাফল</label>
+      <div class="result-row">
+        <button class="result-chip win" onclick="selectResult('win', this)">✅ জয়</button>
+        <button class="result-chip loss" onclick="selectResult('loss', this)">❌ হার</button>
+        <button class="result-chip be" onclick="selectResult('be', this)">➡️ BE</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Pips / পয়েন্ট (optional)</label>
+      <input class="form-input" id="f-pips" placeholder="যেমন: +45 বা -20" type="text">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">নোট লেখো</label>
+      <textarea class="form-textarea" id="f-notes" placeholder="কেন trade নিলাম, কেমন লাগছিল, কী শিখলাম..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Screenshot (optional)</label>
+      <label class="img-upload-box" for="f-img">
+        <input type="file" id="f-img" accept="image/*" onchange="previewImg(this)">
+        <div class="icon">📸</div>
+        <p>ছবি upload করতে চাপো</p>
+      </label>
+      <img id="f-img-preview" class="img-preview" src="" alt="">
+    </div>
+
+    <button class="save-btn" onclick="saveEntry()">💾 সেভ করো</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let selectedResult = '';
+let entries = JSON.parse(localStorage.getItem('tj_entries') || '[]');
+
+const CHECKLIST = [
+  "Setup কি আমার plan-এ আছে?",
+  "Risk:Reward কি ১:২ বা বেশি?",
+  "Lot size কি ১-২% এর মধ্যে?",
+  "আজকে কি ইতোমধ্যে ৩% loss হয়েছে?",
+  "আমি কি emotionally শান্ত আছি?",
+  "Support/Resistance clearly দেখা যাচ্ছে?",
+  "SL টা কি logical জায়গায় আছে?",
+  "FOMO থেকে trade নিচ্ছি না তো?",
+];
+
+let checkState = JSON.parse(localStorage.getItem('tj_check') || '[]');
+if (checkState.length !== CHECKLIST.length) {
+  checkState = new Array(CHECKLIST.length).fill(false);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  updateDate();
+  renderJournal();
+  renderStats();
+  renderChecklist();
+});
+
+function updateDate() {
+  const d = new Date();
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('today-date').textContent = d.toLocaleDateString('bn-BD', options);
+}
+
+// ===== NAVIGATION =====
+function switchPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== MODAL =====
+function openModal() {
+  document.getElementById('modal').classList.add('open');
+  selectedResult = '';
+  document.getElementById('f-pair').value = '';
+  document.getElementById('f-pips').value = '';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('f-img-preview').style.display = 'none';
+  document.getElementById('f-img-preview').src = '';
+  document.querySelectorAll('.result-chip').forEach(c => c.classList.remove('selected'));
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function selectResult(val, btn) {
+  selectedResult = val;
+  document.querySelectorAll('.result-chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function previewImg(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const preview = document.getElementById('f-img-preview');
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ===== SAVE ENTRY =====
+function saveEntry() {
+  const pair = document.getElementById('f-pair').value.trim();
+  if (!pair) { alert('Pair লেখো'); return; }
+  if (!selectedResult) { alert('ফলাফল বেছে নাও'); return; }
+
+  const imgSrc = document.getElementById('f-img-preview').src;
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'short', year: 'numeric' }),
+    time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+    pair: pair.toUpperCase(),
+    result: selectedResult,
+    pips: document.getElementById('f-pips').value.trim(),
+    notes: document.getElementById('f-notes').value.trim(),
+    img: imgSrc && imgSrc !== window.location.href ? imgSrc : '',
+  };
+
+  entries.unshift(entry);
+  localStorage.setItem('tj_entries', JSON.stringify(entries));
+  closeModal();
+  renderJournal();
+  renderStats();
+}
+
+// ===== RENDER JOURNAL =====
+function renderJournal() {
+  const list = document.getElementById('journal-list');
+  if (entries.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📓</div><p>এখনো কোনো trade যোগ করোনি।<br>উপরের বোতামে চাপো।</p></div>`;
+    return;
+  }
+
+  list.innerHTML = entries.map(e => `
+    <div class="journal-entry">
+      <button class="entry-delete" onclick="deleteEntry(${e.id})">🗑️</button>
+      <div class="entry-header">
+        <div>
+          <div class="entry-pair">${e.pair}</div>
+          <div class="entry-date">${e.date} · ${e.time}${e.pips ? ' · ' + e.pips + ' pips' : ''}</div>
+        </div>
+        <div class="entry-result ${e.result}">${e.result === 'win' ? '✅ জয়' : e.result === 'loss' ? '❌ হার' : '➡️ BE'}</div>
+      </div>
+      ${e.notes ? `<div class="entry-notes">${e.notes}</div>` : ''}
+      ${e.img ? `<img class="entry-img" src="${e.img}" alt="screenshot">` : ''}
+    </div>
+  `).join('');
+}
+
+function deleteEntry(id) {
+  if (!confirm('এই entry মুছে ফেলবো?')) return;
+  entries = entries.filter(e => e.id !== id);
+  localStorage.setItem('tj_entries', JSON.stringify(entries));
+  renderJournal();
+  renderStats();
+}
+
+// ===== STATS =====
+function renderStats() {
+  const total = entries.length;
+  const wins = entries.filter(e => e.result === 'win').length;
+  const losses = entries.filter(e => e.result === 'loss').length;
+  const wr = total > 0 ? Math.round((wins / total) * 100) + '%' : '—';
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-wins').textContent = wins;
+  document.getElementById('stat-losses').textContent = losses;
+  document.getElementById('stat-winrate').textContent = wr;
+}
+
+// ===== CHECKLIST =====
+function renderChecklist() {
+  const container = document.getElementById('checklist-items');
+  const checked = checkState.filter(Boolean).length;
+  document.getElementById('progress-fill').style.width = (checked / CHECKLIST.length * 100) + '%';
+
+  container.innerHTML = CHECKLIST.map((item, i) => `
+    <div class="check-item ${checkState[i] ? 'checked' : ''}" onclick="toggleCheck(${i})">
+      <div class="check-box">${checkState[i] ? '✓' : ''}</div>
+      <div class="check-text">${item}</div>
+    </div>
+  `).join('');
+}
+
+function toggleCheck(i) {
+  checkState[i] = !checkState[i];
+  localStorage.setItem('tj_check', JSON.stringify(checkState));
+  renderChecklist();
+}
+
+function resetChecklist() {
+  checkState = new Array(CHECKLIST.length).fill(false);
+  localStorage.setItem('tj_check', JSON.stringify(checkState));
+  renderChecklist();
+}
+</script>
+</body>
+</html>
